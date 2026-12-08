@@ -27,6 +27,22 @@ jobs:
         uses: actions/configure-pages@v5
         with:
           enablement: true
+      - name: Extract shop photographs
+        run: |
+          if [ -f assets/neighbourhood-shop-photos.zip ]; then
+            python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          names = {"shop-interior.webp", "shop-front.webp", "shop-front-day.webp"}
+          with ZipFile("assets/neighbourhood-shop-photos.zip") as z:
+              for item in z.infolist():
+                  name = Path(item.filename).name
+                  if name in names and not item.is_dir():
+                      Path("assets", name).write_bytes(z.read(item))
+          for name in names:
+              assert Path("assets", name).is_file(), name
+          PY
+          fi
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
